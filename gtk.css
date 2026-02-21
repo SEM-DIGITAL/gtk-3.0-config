@@ -4,6 +4,25 @@
 /* On garde les couleurs de base pour la compatibilité */
 /* --- Couleurs de base --- */
 /* --- Définition des variables --- */
+/* Section déplacée tout en haut du fichier */
+window#ma_sauvegarde label#yad-form-label {
+    background-color: #228B22 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    font-size: 13pt !important;
+    border-radius: 30px !important;
+    padding: 12px 30px !important;
+    margin: 15px 5px !important;
+    border: 2px solid #1a6b1a !important;
+    box-shadow: none !important;
+}
+
+/* On s'assure que le conteneur ne bloque pas la vue */
+window#ma_sauvegarde grid, window#ma_sauvegarde box {
+    background-color: transparent !important;
+    background-image: none !important;
+}
 @define-color my_selected_fg #ffffff;
 @define-color theme_selected_bg_color #CC0000;
 
@@ -48,19 +67,10 @@ selection text,
    SECTION 2 : MENUS DÉROULANTS (CONTEXTUELS / CLIC DROIT)
    =================================================================== */
 menu menuitem image {
-    -gtk-icon-transform: scale(2);
-    margin: 10px;
-}
-/* Cibler uniquement les icônes dans les menus de Caja */
-.caja-navigation-window {
-    -gtk-icon-transform: scale(3);
+    -gtk-icon-transform: scale(2.1);
     margin: 10px;
 }
 
-/* Optionnel : Ajuster la taille du menuitem pour éviter le chevauchement */
-.caja-navigation-window menu menuitem {
-    min-height: 40px;
-}
 menu menuitem {
     transition: padding-left 150ms ease;
     padding-left: 4px;
@@ -69,56 +79,123 @@ menu menuitem {
 
 menu menuitem:hover > label {
     font-weight: bold;
+    color: #ffffff !important;
+        color: @my_selected_fg;
+
 }
 
 menu menuitem:hover {
     color: @my_selected_fg;
     background-image: linear-gradient(180deg, #6dd5fa, #2980b9, #05445e);
     padding-left: 35px;
+    color: #ffffff !important;
+    border-radius:  40px;
+
 }
 
 /* ===================================================================
    SECTION 3 : CAJA ET SÉLECTIONS (BUREAU ET PANNEAU LATÉRAL)
    =================================================================== */
 
-/* 1. Sélection Rouge (Vue principale / Bureau / Icônes) */
-.view:selected, 
-iconview:selected, 
-.icon-view:selected, 
-CajaIconContainer:selected, 
-#MateDesktopIconView:selected {
-    background-color: #FF0000 !important;
-    background-image: none !important;
-    color: @my_selected_fg !important;
-}
-treeview:hover{
-background-image: linear-gradient(180deg, #50C878 0%, #00A572 60%, #004B49 100%);
-    color: @my_selected_fg;
-  
-}
+/* 1. État au SURVOL (Hover) - L'effet Or/Bronze */
+/* On cible le treeview ET ses composants internes (cellules/texte) */
 treeview:hover,
-treeview:hover  {
-    color: #FFFFFF !important;
-    background-image: linear-gradient(180deg, #50C878 0%, #00A572 60%, #004B49 100%);
+treeview:hover cell,
+treeview:hover label {
+
+  background: linear-gradient(180deg, #7d838a 0%, #5a6169 50%, #383e45 100%);  
+    
+    /* Optionnel : légère ombre portée */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    color: #ffffff !important;
         color: @my_selected_fg;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+    -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+
 }
-/* 2. Sélection Dégradé Bleu (Panneau latéral TreeView) */
+/* Cible uniquement les fenêtres de navigation de Caja */
+.caja-navigation-window treeview.view:hover {
+    border-radius: 40px;
+    background-clip: padding-box;
+    /* On force l'absence de bordure qui pourrait annuler l'arrondi */
+    border: none;
+}
+
+/* Optionnel : appliquer aussi à la sélection pour éviter l'effet "flash" carré */
+.caja-navigation-window treeview.view:selected {
+    border-radius: 40px;
+    background-clip: padding-box;
+}
+/* 2. Sélection active (Bleu) */
 treeview:selected,
 treeview:selected:focus {
     background-image: linear-gradient(180deg, #6dd5fa 0%, #2980b9 60%, #05445e 100%);
-    color: @my_selected_fg;
+    color: #ffffff !important;
 
 }
+window.caja-navigation-window treeview:selected,
+window.caja-navigation-window treeview:selected:focus {
+    border-radius:  40px;
 
-/* Gras et glow uniquement sur le texte et icônes */
+}
+/* --- LE FIX POUR LA POLICE --- */
+/* On force tout le contenu de la ligne à devenir blanc dès qu'elle est survolée */
+treeview:hover *, .view:hover * {
+    color: #ffffff !important;
+        color: @my_selected_fg;
+}
+
+/* --- Cible spécifiquement le survol dans les listes de fichiers --- */
+treeview:hover, 
+treeview:hover cell, 
+treeview:hover label,
+.view:hover,
+.view:hover cell,
+.view:hover label {
+    color: #ffffff !important;
+        color: @my_selected_fg;
+    background-image: linear-gradient(180deg, #FFD700 0%, #CD7F32 60%, #723E16 100%) !important;
+}
+
+/* --- Cas particulier des fenêtres de dialogue (Choix d'icône) --- */
+window.dialog.modal treeview:hover label,
+window.dialog.modal treeview:hover cell {
+    color: #ffffff !important;
+        color: @my_selected_fg;
+}
+/* 3. Forcer le texte blanc dans le panneau latéral et les dialogues */
 #caja-side-pane treeview:selected label,
-#caja-side-pane treeview:selected cell {
+#caja-side-pane treeview:selected cell,
+.view:selected label,
+.view:selected cell {
     font-weight: bold !important;
-    -gtk-icon-shadow: 1px 0 0 white !important;
-    text-shadow: 0 0 3px #ffffff, 0 0 2px #1a73e8; /* glow subtil */
-    color: @my_selected_fg !important;
+    color: #ffffff !important;
+        color: @my_selected_fg;
+
+}
+/* 1. Arrondi pour le panneau latéral gauche de Caja */
+.caja-side-pane treeview:selected {
+    border-radius: 20px 0px 20px 0px !important;
+}
+.caja-side-pane treeview:selected:focus {
+    border-radius: 20px 0px 20px 0px !important;
 }
 
+/* Arrondi exclusif pour le panneau latéral de Caja */
+window.caja-navigation-window .caja-side-pane treeview.view:selected {
+    border-radius: 20px 0px 20px 0px !important;
+}
+
+window.caja-navigation-window .caja-side-pane treeview.view:selected:focus {
+    border-radius: 20px 0px 20px 0px !important;
+}
+/* 4. Cas spécifique des icônes de fichiers (Caja principal) */
+.view:selected, 
+iconview:selected, 
+CajaIconContainer:selected {
+    background-color: #FF0000 !important;
+    color: #ffffff !important;
+}
 /* ===================================================================
    SECTION 4 : BARRE DE MENU (MENUBAR)
    =================================================================== */
@@ -132,7 +209,9 @@ menubar > menuitem {
 menubar > menuitem:hover {
 background-image: linear-gradient(180deg, #4A73B5 0%, #2C4A7A 60%, #12203B 100%);
     color: white;
-    border-radius: 4px;
+    border-radius: 40px !important;
+ 
+        color: @my_selected_fg;
 }
 
 
@@ -143,13 +222,13 @@ menubar > menuitem:checked > label,
 menubar > menuitem:selected > label {
     font-weight: bold !important;
     text-shadow: 0 0 2px #ffffff, 0 0 1px #1a73e8;
+        color: @my_selected_fg;
 }
 
 /* ===================================================================
    SECTION 5 : TOOLTIP ET INFOBULLES (VERSION ÉPURÉE)
    =================================================================== */
 
-/* On réinitialise les conteneurs internes pour éviter les bordures multiples */
 tooltip, 
 tooltip window, 
 tooltip box {
@@ -159,12 +238,11 @@ tooltip box {
     margin: 0;
 }
 
-/* On applique la bordure et le dégradé uniquement sur le conteneur principal */
 tooltip.background {
-    border: 5px double #ffffff; /* Une seule bordure nette */
+    border: 5px double #ffffff; 
     border-radius: 12px;
-  background-image: linear-gradient(180deg, #4A73B5 0%, #2C4A7A 60%, #12203B 100%);
-    padding: 8px 12px; /* Padding confortable pour le texte */
+    background-image: linear-gradient(180deg, #4A73B5 0%, #2C4A7A 60%, #12203B 100%);
+    padding: 8px 12px; 
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
@@ -174,13 +252,11 @@ tooltip label {
     font-size: 0.7em;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
-/* ===== MATE PANEL : Aucune fenêtre ouverte ===== */
-/* 1. On cible l'applet par sa classe de conteneur */
+/* ===== MATE PANEL ===== */
 .mate-panel-menu-bar mate-panel-applet {
     background-color: #FF0000 !important;
 }
 
-/* 2. On cible spécifiquement l'ID interne de la liste de tâches */
 #tasklist-applet, 
 .tasklist-applet,
 wnck-tasklist {
@@ -189,8 +265,27 @@ wnck-tasklist {
     border: none !important;
 }
 
-/* 3. On cible le "dessin" interne (le widget de fond) */
 wnck-tasklist:backdrop,
 wnck-tasklist {
     background: #FF0000 !important;
 }
+/* Cible le texte de n'importe quelle vue de liste au survol (hover) */
+.view:hover, 
+.view:hover *, 
+treeview:hover * {
+    color: #ffffff !important;
+        color: @my_selected_fg;
+}
+/* On cible les icônes des applications dans le menu compact */
+#mate-panel-main-menu menuitem image,
+.mate-panel-menu-bar menuitem image,
+menuitem image {
+    -gtk-icon-size: 64px !important; /* Taille cible */
+    -gtk-icon-transform: scale(1.8);  /* Réduit encore de 20% visuellement */
+    margin: 0 -4px 0 -4px !important; /* Resserre l'espace horizontal */
+}
+/* Rend la flèche transparente dans la barre MATE */
+PanelWidget button {
+    color: transparent;
+}
+
